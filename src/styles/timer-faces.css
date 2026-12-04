@@ -212,38 +212,74 @@
 }
 
 .face-preview {
-  display: grid;
-  block-size: 62px;
-  place-items: center;
+  position: relative;
+  display: block;
+  min-inline-size: 0;
+  inline-size: 100%;
+  block-size: 64px;
   overflow: hidden;
-  /* The faces are sized for the main stage; shrink the whole thing rather than
-     re-specifying every font size and dimension for a second context. */
-  container-type: inline-size;
 }
 
 .face-preview > .timer-face {
-  scale: 0.34;
+  /* Layout the real instrument on a predictable stage before shrinking it.
+     Grid's intrinsic minimum otherwise positions a full-size face outside
+     the thumbnail, even though the transformed visual would fit inside. */
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 280px;
+  max-inline-size: none;
+  max-width: none;
+  margin: 0;
+  scale: none;
+  transform: translate(-50%, -50%) scale(var(--preview-scale, 0.3));
+  transform-origin: center;
+  text-align: center;
+}
+
+.face-preview > .face-digits {
+  font-size: 96px;
 }
 
 .face-preview > .face-ring {
-  scale: 0.28;
+  inline-size: 180px;
 }
 
 .face-preview > .face-words {
-  scale: 0.42;
+  --preview-scale: 0.34;
+  inline-size: 240px;
+  font-size: 36px;
 }
 
-.face-preview > .face-analog,
+.face-preview > .face-analog {
+  inline-size: 180px;
+}
+
 .face-preview > .face-orbit {
-  scale: 0.26;
+  --preview-scale: 0.25;
+  inline-size: 180px;
 }
 
 .face-preview > .face-vessel {
-  scale: 0.3;
+  --preview-scale: 0.25;
+}
+
+.face-preview .vessel-shell {
+  inline-size: 100px;
+  block-size: 180px;
 }
 
 .face-preview > .face-arc {
-  scale: 0.38;
+  --preview-scale: 0.4;
+  inline-size: 220px;
+}
+
+.face-preview .block-row {
+  inline-size: 280px;
+}
+
+.face-preview .pip-grid {
+  max-inline-size: 240px;
 }
 
 .face-name {

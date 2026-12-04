@@ -1,12 +1,7 @@
-/* ── Notification triage ────────────────────────────────────────────────────
-   A third sidebar section, filed under the interruption inbox. It reuses the
+/* Notification triage, filed under interruptions in the Inbox tab. It reuses the
    task-row skeleton — check, content, overflow menu — so a captured
    notification reads as one more thing on the list rather than an alert.
    Urgency stays plain text so metadata remains useful without badge clutter. */
-.sidebar.captures-quiet {
-  grid-template-rows: minmax(0, 1fr) minmax(144px, 34%) auto;
-}
-
 .notice-section {
   border-top: 1px solid var(--divider);
 }
@@ -15,7 +10,7 @@
   flex: 0 0 auto;
   margin-right: auto;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   line-height: 1.5;
 }
@@ -32,7 +27,7 @@
 .notice-row {
   position: relative;
   display: grid;
-  grid-template-columns: 38px minmax(0, 1fr) 36px;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
   min-width: 0;
   align-items: stretch;
   border-bottom: 1px solid var(--divider);
@@ -49,7 +44,8 @@
 .notice-check {
   display: grid;
   min-width: 0;
-  padding: 11px 0 0;
+  min-height: 44px;
+  padding: 14px 0 0;
   align-content: start;
   justify-items: center;
   background: transparent;
@@ -65,8 +61,8 @@
 .notice-content {
   display: grid;
   min-width: 0;
-  gap: 2px;
-  padding: 9px 4px 10px 0;
+  gap: 6px;
+  padding: 12px 0 14px;
 }
 
 .notice-content > p {
@@ -80,7 +76,7 @@
   align-items: center;
   gap: 3px 8px;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .notice-app {
@@ -117,12 +113,10 @@
 }
 
 .notice-summary {
-  overflow: hidden;
   overflow-wrap: anywhere;
-  font-size: 13px;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
 }
 
 .notice-body {
@@ -130,8 +124,8 @@
   overflow: hidden;
   overflow-wrap: anywhere;
   color: var(--text-muted);
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: 13px;
+  line-height: 1.5;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -302,15 +296,6 @@
 
   .app-list-entry .secondary-control {
     width: 100%;
-  }
-}
-
-/* The sidebar loses a whole section's worth of height on a short window. The
-   notification list keeps a workable minimum by giving ground to the two
-   sections above it rather than collapsing to a scrollbar. */
-@media (max-height: 619px) {
-  .sidebar {
-    grid-template-rows: minmax(0, 1fr) minmax(104px, 24%) minmax(112px, 26%);
   }
 }
 

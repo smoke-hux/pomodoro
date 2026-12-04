@@ -7,7 +7,7 @@ export type ResolvedTheme = "light" | "dark";
 export const THEME_STORAGE_KEY = "pomodoro.theme";
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 /** `--canvas` in each theme, for the `theme-color` meta tag. */
-const CANVAS: Record<ResolvedTheme, string> = { light: "#fafafa", dark: "#242424" };
+const CANVAS: Record<ResolvedTheme, string> = { light: "#fafafa", dark: "#0e0e0e" };
 
 const ORDER: ThemePreference[] = ["system", "light", "dark"];
 

@@ -14,6 +14,13 @@
   flex-direction: column;
 }
 
+.ledger-content {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+}
+
 .ledger summary {
   display: grid;
   flex: 0 0 auto;

@@ -8,6 +8,8 @@ It is a standalone desktop app. There is no account, no cloud, no sync and no ne
 
 ## What it does
 
+**The workspace.** The timer takes the main area, with Tasks and Inbox in a separate panel and an expandable daily ledger below. The Inbox groups captured interruptions and desktop notifications. Task titles wrap, and the panels keep their drafts when you switch tabs. On narrow screens the workspace becomes a single scrolling column. Dark mode uses charcoal surfaces and clear phase accents; Light and System remain available.
+
 **The timer.** A 25-minute focus, a 5-minute short break and a 15-minute long break after four rounds, all adjustable. Breaks can start by themselves when a focus ends, and the next focus can start by itself when a break ends. The backend uses an absolute deadline to reconcile the interval after minimising, screen locking or suspend. The visible countdown stops scheduling updates while hidden and catches up when the window returns. Ten timer faces — digits, ring, arc, analog, orbit, bar, blocks, pips, vessel and words — are under Settings → Appearance.
 
 **Tasks.** Each task carries an estimate of how many focus sessions it needs and a count of how many it has had; a focus session credits the task it was started for. Tasks can be edited and deleted from their ⋯ menu, ticked off, reopened, and are grouped into _Completed today_ and _Completed earlier_. Estimating more than four sessions gets a gentle suggestion to split the work. A focus interval cannot start without a task selected, so every session is attributed to something.
@@ -56,7 +58,7 @@ The ⋯ menu on a task has **Edit** — title and estimate — and **Delete**. S
 
 ### Intervals in detail
 
-Skipping a focus throws its elapsed time away, so the Skip button asks once first; skipping a break is a single click. Reset puts the current interval back to its full length; if it had already started, the ledger records it as abandoned. A running focus locks task selection, so a session cannot change owner halfway through.
+Skipping a focus throws its elapsed time away, so the Skip button asks once first; skipping a break is a single click. Reset asks before restarting an active interval and explains that the ledger will record it as abandoned. Choose **Keep session** or press Escape to cancel. A running focus locks task selection, so a session cannot change owner halfway through.
 
 Quitting from the tray pauses a running interval rather than letting it run out while the app is closed: the next launch shows it paused with the time it had left, and no session is recorded for time you were not there for. An interval that ran out while Pomodoro was not running at all — after a crash, say — is settled quietly at the next launch: the session is recorded as ending at its deadline, with no sound and no notification, and the next interval is left for you to start.
 
@@ -93,6 +95,8 @@ Captured summaries and bodies routinely contain message text and one-time codes.
 Capture needs a session bus that will hand out a monitor connection, which is the case on a standard Ubuntu GNOME desktop. If it cannot start, Settings and the inbox say so rather than showing an empty list as though nothing had arrived.
 
 ## Settings
+
+The section index keeps Timer, Alerts, Capture, Appearance, Data and Keyboard within reach. Selecting a section scrolls to it and moves keyboard focus there; edits remain in place. Save and Cancel stay visible while the settings content scrolls.
 
 | Section              | What is there                                                                    |
 | -------------------- | -------------------------------------------------------------------------------- |

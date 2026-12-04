@@ -41,6 +41,51 @@ function renderDialog(overrides: Partial<Parameters<typeof SettingsDialog>[0]> =
   return { props, ...render(<SettingsDialog {...props} />) };
 }
 
+describe("section navigation", () => {
+  it("moves the keyboard into the chosen section without losing unsaved edits", async () => {
+    const { props } = renderDialog();
+    const appearance = screen.getByRole("group", { name: "Appearance" });
+    const timing = screen.getByRole("group", { name: "Timing" });
+    appearance.scrollIntoView = vi.fn();
+    timing.scrollIntoView = vi.fn();
+
+    fireEvent.change(screen.getByLabelText("Focus"), { target: { value: "50" } });
+    fireEvent.click(screen.getByRole("link", { name: "Appearance" }));
+    expect(appearance.scrollIntoView).toHaveBeenCalledWith({ block: "start" });
+    expect(document.activeElement).toBe(appearance);
+    fireEvent.change(screen.getByLabelText("Theme"), { target: { value: "dark" } });
+
+    fireEvent.click(screen.getByRole("link", { name: "Timer" }));
+    expect(document.activeElement).toBe(timing);
+    expect((screen.getByLabelText("Focus") as HTMLInputElement).value).toBe("50");
+    expect(props.onSave).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Save settings" }));
+    await waitFor(() => expect(props.onSave).toHaveBeenCalledOnce());
+    expect(props.onSave).toHaveBeenCalledWith(
+      expect.objectContaining({ focusMinutes: 50, theme: "dark" }),
+    );
+  });
+
+  it("provides an available destination for every section link", () => {
+    renderDialog();
+    const links = screen.getAllByRole("link");
+    expect(links.map((link) => link.textContent)).toEqual([
+      "Timer",
+      "Alerts",
+      "Capture",
+      "Appearance",
+      "Data",
+      "Keyboard",
+    ]);
+    for (const link of links) {
+      const destination = document.querySelector<HTMLElement>(link.getAttribute("href")!);
+      expect(destination).not.toBeNull();
+      expect(destination?.tabIndex).toBe(-1);
+    }
+  });
+});
+
 describe("unsaved edits", () => {
   it("survives a state broadcast arriving mid-edit", () => {
     // The backend re-emits the whole snapshot while the timer runs, so
@@ -285,6 +330,9 @@ describe("saving", () => {
     fireEvent.click(save);
     fireEvent.click(save);
     expect(onSave).toHaveBeenCalledTimes(1);
+    expect((screen.getByRole("button", { name: "Saving…" }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
 
     finish(true);
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));

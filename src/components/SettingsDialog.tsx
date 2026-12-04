@@ -18,6 +18,15 @@ import { DataSettings } from "./DataSettings";
 const PREVIEW_DURATION = 25 * 60;
 const PREVIEW_REMAINING = 15 * 60;
 
+const SETTINGS_SECTIONS = [
+  { id: "timer", label: "Timer" },
+  { id: "alerts", label: "Alerts" },
+  { id: "capture", label: "Capture" },
+  { id: "appearance", label: "Appearance" },
+  { id: "data", label: "Data" },
+  { id: "keyboard", label: "Keyboard" },
+] as const;
+
 const TIMER_FACES: { id: TimerFaceId; name: string; note: string }[] = [
   { id: "digits", name: "Digits", note: "Exact to the second" },
   { id: "ring", name: "Ring", note: "Proportion at a glance" },
@@ -299,10 +308,18 @@ function SettingsDialogComponent({
   // What is really happening on the bus, which is not the same as what the
   // checkbox asks for: the session bus can refuse to hand out a monitor.
   const captureNotice = describeCapture(captureStatus, settings.notificationFilter.enabled);
+  const jumpToSection = (id: (typeof SETTINGS_SECTIONS)[number]["id"]) => {
+    const section = dialogRef.current?.querySelector<HTMLElement>(`#settings-section-${id}`);
+    // Moving focus as well as the scroll position means the next Tab enters
+    // the chosen section. Keeping every section mounted preserves drafts and
+    // pending import previews when the user moves between them.
+    section?.scrollIntoView({ block: "start" });
+    section?.focus({ preventScroll: true });
+  };
 
   return (
     <div
-      className="dialog-backdrop"
+      className="dialog-backdrop settings-backdrop"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) close();
@@ -327,6 +344,20 @@ function SettingsDialogComponent({
             <X aria-hidden="true" size={19} />
           </button>
         </header>
+        <nav className="settings-navigation" aria-label="Settings sections">
+          {SETTINGS_SECTIONS.map((section) => (
+            <a
+              key={section.id}
+              href={`#settings-section-${section.id}`}
+              onClick={(event) => {
+                event.preventDefault();
+                jumpToSection(section.id);
+              }}
+            >
+              {section.label}
+            </a>
+          ))}
+        </nav>
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -341,7 +372,7 @@ function SettingsDialogComponent({
           }}
         >
           <div className="settings-scroll">
-            <fieldset>
+            <fieldset id="settings-section-timer" tabIndex={-1}>
               <legend>Timing</legend>
               <NumberSetting
                 id="focus-minutes"
@@ -406,7 +437,7 @@ function SettingsDialogComponent({
               </label>
             </fieldset>
 
-            <fieldset>
+            <fieldset id="settings-section-alerts" tabIndex={-1}>
               <legend>Alerts</legend>
               <label className="toggle-row">
                 <span>
@@ -451,7 +482,7 @@ function SettingsDialogComponent({
               </div>
             </fieldset>
 
-            <fieldset>
+            <fieldset id="settings-section-capture" tabIndex={-1}>
               <legend>Notification capture</legend>
               <p className="fieldset-note">
                 Pomodoro can watch the desktop notification service and file a copy of what other
@@ -548,7 +579,7 @@ function SettingsDialogComponent({
               </label>
             </fieldset>
 
-            <fieldset>
+            <fieldset id="settings-section-appearance" tabIndex={-1}>
               <legend>Appearance</legend>
               <div className="setting-row">
                 <label htmlFor="theme">Theme</label>
@@ -605,7 +636,9 @@ function SettingsDialogComponent({
               </div>
             </fieldset>
 
-            <DataSettings onImported={close} onBusyChange={changeDataBusy} />
+            <div id="settings-section-data" tabIndex={-1} role="group" aria-label="Backup and data">
+              <DataSettings onImported={close} onBusyChange={changeDataBusy} />
+            </div>
 
             <fieldset>
               <legend>Data</legend>
@@ -683,7 +716,7 @@ function SettingsDialogComponent({
               </div>
             </fieldset>
 
-            <fieldset>
+            <fieldset id="settings-section-keyboard" tabIndex={-1}>
               <legend>Keyboard</legend>
               <dl className="shortcut-list">
                 <div>
@@ -729,8 +762,8 @@ function SettingsDialogComponent({
             <button className="text-button" type="button" onClick={close} disabled={dataBusy}>
               Cancel
             </button>
-            <button className="small-primary" type="submit" disabled={dataBusy}>
-              Save settings
+            <button className="small-primary" type="submit" disabled={dataBusy || saving}>
+              {saving ? "Saving…" : "Save settings"}
             </button>
           </div>
         </form>

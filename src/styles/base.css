@@ -10,10 +10,10 @@
   --surface: #ffffff;
   --surface-raised: #ffffff;
   --surface-selected: #ebebeb;
-  --surface-hover: #f0f0f0;
+  --surface-hover: #f2f2f2;
   --text: #252525;
   --text-muted: #626262;
-  --divider: #dedede;
+  --divider: #e2e2e2;
   --control-border: #858585;
   --focus: var(--desktop-accent-light, #b83b0e);
   --focus-hover: color-mix(in srgb, var(--focus), #000000 12%);
@@ -28,7 +28,7 @@
   --focus-ring: var(--focus);
   --shadow-menu: 0 2px 8px rgb(0 0 0 / 14%);
 
-  --toolbar-height: 52px;
+  --toolbar-height: 60px;
   --sidebar-width: 256px;
   --radius-sm: 4px;
   --radius-md: 8px;
@@ -39,15 +39,15 @@
    low-specificity so accessibility settings can override either theme. */
 :root:where([data-theme="dark"], [data-theme="system"][data-system-theme="dark"]) {
   color-scheme: dark;
-  --canvas: #242424;
-  --surface: #303030;
-  --surface-raised: #3a3a3a;
-  --surface-selected: #444444;
-  --surface-hover: #3d3d3d;
+  --canvas: #0e0e0e;
+  --surface: #161616;
+  --surface-raised: #202020;
+  --surface-selected: #2c2c2c;
+  --surface-hover: #252525;
   --text: #f5f5f5;
-  --text-muted: #c2c2c2;
-  --divider: #484848;
-  --control-border: #8a8a8a;
+  --text-muted: #ababab;
+  --divider: #303030;
+  --control-border: #787878;
   --focus: var(--desktop-accent-dark, #ff9866);
   --focus-hover: color-mix(in srgb, var(--focus), #ffffff 12%);
   --on-focus: #1e1e1e;
@@ -65,15 +65,15 @@
 @media (prefers-color-scheme: dark) {
   :root:where([data-theme="system"]:not([data-system-theme])) {
     color-scheme: dark;
-    --canvas: #242424;
-    --surface: #303030;
-    --surface-raised: #3a3a3a;
-    --surface-selected: #444444;
-    --surface-hover: #3d3d3d;
+    --canvas: #0e0e0e;
+    --surface: #161616;
+    --surface-raised: #202020;
+    --surface-selected: #2c2c2c;
+    --surface-hover: #252525;
     --text: #f5f5f5;
-    --text-muted: #c2c2c2;
-    --divider: #484848;
-    --control-border: #8a8a8a;
+    --text-muted: #ababab;
+    --divider: #303030;
+    --control-border: #787878;
     --focus: var(--desktop-accent-dark, #ff9866);
     --focus-hover: color-mix(in srgb, var(--focus), #ffffff 12%);
     --on-focus: #1e1e1e;
@@ -93,6 +93,10 @@
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 html,

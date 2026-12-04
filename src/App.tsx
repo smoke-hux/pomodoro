@@ -30,7 +30,11 @@ const themeLabels: Record<ThemePreference, string> = {
 };
 const themeIcons = { system: Monitor, light: Sun, dark: Moon };
 
-export function PomodoroWorkspace({ layout = "legacy" }: { layout?: "legacy" | "timer-first" }) {
+export function PomodoroWorkspace({
+  layout = "timer-first",
+}: {
+  layout?: "legacy" | "timer-first";
+}) {
   const inTauri = "__TAURI_INTERNALS__" in window;
   const { notice, showNotice } = useNotice();
   const { snapshot, setSnapshot, ready, settingsLoaded } = useAppSnapshot(
@@ -298,13 +302,14 @@ export function PomodoroWorkspace({ layout = "legacy" }: { layout?: "legacy" | "
           {todaySummary.count} focus · {todaySummary.minutes}m today
         </span>
         <button
-          className="icon-button"
+          className="icon-button toolbar-capture"
           type="button"
           onClick={openCapture}
           aria-label="Capture an interruption"
           title="Capture interruption (Ctrl+I)"
         >
           <Inbox aria-hidden="true" size={18} />
+          <span>Capture</span>
         </button>
         <button
           className="icon-button"

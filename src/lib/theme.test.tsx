@@ -83,7 +83,7 @@ describe("applying a preference", () => {
     meta.name = "theme-color";
     document.head.append(meta);
     applyTheme("system", true);
-    expect(meta.content).toBe("#242424");
+    expect(meta.content).toBe("#0e0e0e");
     applyTheme("light", true);
     expect(meta.content).toBe("#fafafa");
     meta.remove();

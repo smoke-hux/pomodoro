@@ -42,6 +42,16 @@ Do not set `GDK_BACKEND=x11` for the Wayland checks. Native notification/desktop
 
 ## Frontend organization
 
+### Workspace visual regressions
+
+Verify the default timer-first workspace in light and dark at 1080×720, the native minimum 760×560, and a narrow 390×844 browser viewport. Check all ten timer faces, idle/running/paused states, long task names, empty lists, and a ledger with at least 24 sessions. The ledger header must stay visible while its history scrolls; the timer and planning controls must remain reachable without overlapping panels.
+
+Check Tasks / Inbox tab keyboard navigation and Ctrl+N from Inbox, including preserved drafts. Check open-task deletion and active-interval Reset: the first action must explain the consequence, focus must start on the safe choice, Escape must cancel, and only confirmation may send the destructive command. Repeat the settings section navigation at narrow width; inspect every timer thumbnail and ensure notices do not cover Save or Cancel. Verify keyboard outlines at the panel edges, reduced motion, and forced colors.
+
+Browser fixtures can verify frontend layout and command dispatch with synthetic snapshots. They do not verify persistence, native WebKit behavior, desktop appearance integration, tray controls, sounds, suspend/resume, or notification capture; those require the native and real-desktop checks above.
+
+### Structure
+
 `App.tsx` composes the page and modal/theme state. `useAppSnapshot` owns subscription/read ordering and connection cleanup; `useAppCommands` owns stable command callbacks and feedback; `useKeyboardShortcuts` owns global keyboard arbitration; `useNotice` owns announcement lifetime. Browser-only sample data lives in `browserPreview.ts`.
 
 `src/styles.css` is the ordered stylesheet entry point. Component styles live in `src/styles/`; preserve the import order when editing because responsive, accessibility and state rules intentionally follow the foundations they override.
