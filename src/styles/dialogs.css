@@ -1,0 +1,391 @@
+.dialog-backdrop {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  padding: 24px;
+  place-items: center;
+  overflow: auto;
+  background: var(--backdrop);
+}
+
+.dialog {
+  width: min(100%, 480px);
+  max-height: calc(100dvh - 48px);
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-menu);
+}
+
+.capture-dialog {
+  padding: 22px 24px 20px;
+}
+
+.capture-dialog h2 {
+  margin: 0 0 18px;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.capture-dialog form > input {
+  width: 100%;
+}
+
+.category-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 18px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.category-choice legend {
+  width: 100%;
+  margin-bottom: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.category-choice label {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: 18px;
+  min-height: 18px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--focus);
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.settings-dialog {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  width: min(100%, 680px);
+  height: min(720px, calc(100dvh - 48px));
+}
+
+.dialog-header {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 16px 8px 24px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.dialog-header h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.settings-navigation {
+  display: flex;
+  min-width: 0;
+  gap: 4px;
+  padding: 0 16px;
+  overflow-x: auto;
+  background: var(--canvas);
+  border-bottom: 1px solid var(--divider);
+}
+
+.settings-navigation a {
+  display: inline-flex;
+  flex: 1 0 auto;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 8px;
+  border-bottom: 2px solid transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    color 120ms ease,
+    border-color 120ms ease;
+}
+
+.settings-navigation a:hover {
+  border-bottom-color: var(--control-border);
+  color: var(--text);
+}
+
+.settings-navigation a:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -4px;
+  color: var(--text);
+}
+
+.settings-dialog > form {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+}
+
+.settings-scroll {
+  min-height: 0;
+  padding: 20px 24px 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.settings-scroll [id^="settings-section-"] {
+  scroll-margin-top: 20px;
+}
+
+.settings-scroll [id^="settings-section-"]:focus-visible {
+  outline-offset: -2px;
+}
+
+.settings-scroll fieldset {
+  margin: 0 0 20px;
+  padding: 0 0 20px;
+  border: 0;
+  border-bottom: 1px solid var(--divider);
+}
+
+.settings-scroll > fieldset:last-child {
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+
+.settings-scroll legend {
+  margin-bottom: 0;
+  padding: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.setting-row,
+.toggle-row,
+.data-row {
+  display: flex;
+  min-width: 0;
+  min-height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 8px 0;
+}
+
+.setting-row > label {
+  overflow-wrap: anywhere;
+}
+
+.number-setting {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.number-setting input {
+  width: 76px;
+  min-height: 44px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.setting-row select {
+  min-width: 132px;
+  min-height: 44px;
+}
+
+.toggle-row {
+  cursor: pointer;
+}
+
+.toggle-row > span,
+.data-row > span:first-child {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.toggle-row strong,
+.data-row strong {
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+
+.toggle-row small,
+.data-row small {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.toggle-row > input {
+  flex: 0 0 auto;
+}
+
+.settings-dialog .setting-hint,
+.settings-dialog .fieldset-note,
+.settings-dialog .app-list > small {
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.settings-dialog .secondary-control,
+.settings-dialog .text-button,
+.settings-dialog .small-primary,
+.settings-dialog .danger-button,
+.settings-dialog .icon-button,
+.settings-dialog .app-list-entry input {
+  min-height: 44px;
+}
+
+.settings-dialog .app-chips button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.settings-dialog .app-chips li {
+  padding-block: 0;
+  font-size: 13px;
+}
+
+.data-row {
+  align-items: flex-start;
+}
+
+.data-row > .secondary-control,
+.clear-confirm {
+  flex: 0 0 auto;
+}
+
+.clear-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.shortcut-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+
+.shortcut-list > div {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  min-height: 44px;
+  align-items: center;
+  border-bottom: 1px solid var(--divider);
+}
+
+.shortcut-list > div:last-child {
+  border-bottom: 0;
+}
+
+.shortcut-list dt,
+.shortcut-list dd {
+  min-width: 0;
+  margin: 0;
+}
+
+.shortcut-list dd {
+  color: var(--text-muted);
+}
+
+.settings-actions {
+  min-height: 76px;
+  margin: 0;
+  padding: 16px 24px;
+  background: var(--surface);
+  border-top: 1px solid var(--divider);
+}
+
+.live-notice {
+  position: fixed;
+  z-index: 140;
+  right: 16px;
+  bottom: 16px;
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 10px 12px;
+  overflow-wrap: anywhere;
+  background: var(--surface-raised);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-menu);
+  color: var(--text);
+}
+
+.live-notice:empty {
+  visibility: hidden;
+  padding: 0;
+  border: 0;
+}
+
+/* Keep feedback above the settings actions, including in short windows.
+   A sibling selector also works in older desktop WebViews without :has(). */
+.settings-backdrop ~ .live-notice {
+  bottom: max(112px, calc((100dvh - 720px) / 2 + 96px));
+}
+
+.sidebar-scrim {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .settings-dialog {
+    height: calc(100dvh - 20px);
+  }
+
+  .settings-navigation {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 8px;
+    padding-inline: 16px;
+    overflow: visible;
+  }
+
+  .settings-navigation a {
+    min-height: 44px;
+    padding-block: 8px;
+  }
+
+  .settings-dialog .dialog-header,
+  .settings-dialog .settings-actions {
+    padding-inline: 16px;
+  }
+
+  .settings-dialog .setting-row,
+  .settings-dialog .data-row {
+    gap: 12px;
+  }
+
+  .settings-dialog .clear-confirm {
+    justify-content: flex-start;
+  }
+}

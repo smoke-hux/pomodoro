@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import {
   getCompletedFocusDisplayMinutes,
@@ -15,9 +15,17 @@ interface DayLedgerProps {
   sessions: SessionRecord[];
   tasks: FocusTask[];
   interruptions: Interruption[];
+  defaultExpanded?: boolean;
 }
 
-function DayLedgerComponent({ dayKey, sessions, tasks, interruptions }: DayLedgerProps) {
+function DayLedgerComponent({
+  dayKey,
+  sessions,
+  tasks,
+  interruptions,
+  defaultExpanded = true,
+}: DayLedgerProps) {
+  const [expanded, setExpanded] = useState(defaultExpanded);
   const day = getDayBoundsForKey(dayKey);
   const isToday = (timestamp: number | null) => isWithinDay(timestamp, day);
   const today = sessions
@@ -39,7 +47,7 @@ function DayLedgerComponent({ dayKey, sessions, tasks, interruptions }: DayLedge
 
   return (
     <section className="ledger" aria-labelledby="ledger-heading">
-      <details open>
+      <details open={expanded} onToggle={(event) => setExpanded(event.currentTarget.open)}>
         <summary>
           <span id="ledger-heading">Today</span>
           <span className="ledger-summary">
@@ -47,44 +55,52 @@ function DayLedgerComponent({ dayKey, sessions, tasks, interruptions }: DayLedge
           </span>
           <ChevronDown className="ledger-chevron" aria-hidden="true" size={18} />
         </summary>
-        <div className="capacity-line" aria-label={`${planned} focus sessions planned`}>
-          <span>Planned {planned}</span>
-          <div className="capacity-ticks" aria-hidden="true">
-            {Array.from({ length: Math.min(16, Math.max(planned, 8)) }, (_, index) => (
-              <i
-                key={index}
-                className={`${index < focus.length ? "done" : ""} ${index >= 14 ? "over" : ""}`}
-              />
-            ))}
+        <div className="ledger-content">
+          <div className="capacity-line" aria-label={`${planned} focus sessions planned`}>
+            <span>Planned {planned}</span>
+            <div className="capacity-ticks" aria-hidden="true">
+              {Array.from({ length: Math.min(16, Math.max(planned, 8)) }, (_, index) => (
+                <i
+                  key={index}
+                  className={`${index < focus.length ? "done" : ""} ${index >= 14 ? "over" : ""}`}
+                />
+              ))}
+            </div>
+            <span>
+              {planned > 16
+                ? "Plan is above 16"
+                : planned > 14
+                  ? "Keep room for overflow"
+                  : "12–14 is a full day"}
+            </span>
           </div>
-          <span>{planned > 16 ? "Plan is above 16" : planned > 14 ? "Keep room for overflow" : "12–14 is a full day"}</span>
-        </div>
-        <div className="session-list" role="list" aria-label="Today's session history">
-          {today.length === 0 ? (
-            <p className="empty-ledger">Completed sessions will appear here.</p>
-          ) : (
-            today.map((session) => (
-              <div className="session-row" role="listitem" key={session.id}>
-                <time dateTime={toIsoTime(session.startedAt)}>
-                  {new Date(session.startedAt).toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </time>
-                <span className="session-kind">
-                  {session.phase === "focus"
-                    ? session.taskTitle || "Focus"
-                    : session.phase === "longBreak"
-                      ? "Long break"
-                      : "Short break"}
-                </span>
-                <span className={`session-outcome outcome-${session.outcome}`}>
-                  {session.outcome}
-                </span>
-                <span>{getSessionMinutes(session.durationSeconds)}m</span>
-              </div>
-            ))
-          )}
+          <div className="session-list" role="list" aria-label="Today's session history">
+            {today.length === 0 ? (
+              <p className="empty-ledger">Completed sessions will appear here.</p>
+            ) : (
+              today.map((session) => (
+                <div className="session-row" role="listitem" key={session.id}>
+                  <time dateTime={toIsoTime(session.startedAt)}>
+                    {new Date(session.startedAt).toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </time>
+                  <span className="session-kind">
+                    {session.phase === "focus"
+                      ? session.taskTitle || "Focus"
+                      : session.phase === "longBreak"
+                        ? "Long break"
+                        : "Short break"}
+                  </span>
+                  <span className={`session-outcome outcome-${session.outcome}`}>
+                    {session.outcome}
+                  </span>
+                  <span>{getSessionMinutes(session.durationSeconds)}m</span>
+                </div>
+              ))
+            )}
+          </div>
         </div>
       </details>
     </section>

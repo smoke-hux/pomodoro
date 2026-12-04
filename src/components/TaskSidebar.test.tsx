@@ -74,6 +74,104 @@ describe("the add shortcut", () => {
     expect(title.value).toBe("Draft");
     expect(title.selectionStart).toBe(title.selectionEnd);
   });
+
+  it("reveals Tasks and resumes an existing draft from the Inbox tab", async () => {
+    const { requestAdd } = renderSidebar([task()]);
+    requestAdd(1);
+    const title = screen.getByRole("textbox", { name: "Task" });
+    fireEvent.change(title, { target: { value: "Draft to finish" } });
+    fireEvent.click(screen.getByRole("tab", { name: /Inbox/ }));
+    expect(screen.queryByRole("textbox", { name: "Task" })).toBeNull();
+
+    requestAdd(2);
+
+    expect(screen.getByRole("tab", { name: /Tasks/ }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("textbox", { name: "Task" })).toBe(title);
+    expect((title as HTMLInputElement).value).toBe("Draft to finish");
+    await waitFor(() => expect(document.activeElement).toBe(title));
+  });
+});
+
+describe("workspace list tabs", () => {
+  it("shows one panel at a time and supports arrow, Home and End navigation", () => {
+    renderSidebar([task()]);
+    const tasksTab = screen.getByRole("tab", { name: /Tasks/ });
+    const inboxTab = screen.getByRole("tab", { name: /Inbox/ });
+    expect(screen.getAllByRole("tabpanel")).toHaveLength(1);
+    expect(screen.getByRole("tabpanel").getAttribute("aria-labelledby")).toBe(tasksTab.id);
+    expect(inboxTab.getAttribute("tabindex")).toBe("-1");
+
+    tasksTab.focus();
+    fireEvent.keyDown(tasksTab, { key: "ArrowRight" });
+    expect(document.activeElement).toBe(inboxTab);
+    expect(inboxTab.getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("heading", { name: "Interruption inbox" })).toBeTruthy();
+    expect(screen.queryByRole("list", { name: "Open tasks" })).toBeNull();
+
+    fireEvent.keyDown(inboxTab, { key: "Home" });
+    expect(document.activeElement).toBe(tasksTab);
+    fireEvent.keyDown(tasksTab, { key: "End" });
+    expect(document.activeElement).toBe(inboxTab);
+    fireEvent.keyDown(inboxTab, { key: "ArrowLeft" });
+    expect(document.activeElement).toBe(tasksTab);
+  });
+
+  it("keeps editing drafts when switching panels", () => {
+    renderSidebar([task()]);
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.change(screen.getByLabelText("Task"), { target: { value: "Unfinished edit" } });
+    fireEvent.click(screen.getByRole("tab", { name: /Inbox/ }));
+    fireEvent.click(screen.getByRole("tab", { name: /Tasks/ }));
+    expect((screen.getByRole("textbox", { name: "Task" }) as HTMLInputElement).value).toBe(
+      "Unfinished edit",
+    );
+  });
+});
+
+describe("deleting an open task", () => {
+  it("explains the consequence before deleting and can be cancelled", () => {
+    const { onDeleteTask } = renderSidebar([task({ completedPomodoros: 1 })]);
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+
+    expect(onDeleteTask).not.toHaveBeenCalled();
+    const consequence = screen.getByText(/Recorded sessions stay in your history/);
+    expect(consequence.id).not.toBe("");
+    expect(screen.getByRole("button", { name: "Keep task" }).getAttribute("aria-describedby")).toBe(
+      consequence.id,
+    );
+    expect(
+      screen.getByRole("button", { name: "Delete task" }).getAttribute("aria-describedby"),
+    ).toBe(consequence.id);
+    fireEvent.click(screen.getByRole("button", { name: "Keep task" }));
+    expect(onDeleteTask).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Delete task" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete task" }));
+    expect(onDeleteTask).toHaveBeenCalledOnce();
+    expect(onDeleteTask).toHaveBeenCalledWith("task-1");
+  });
+
+  it("cancels with Escape without letting the same key close the workspace", async () => {
+    const { onDeleteTask } = renderSidebar([task()]);
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    const keep = screen.getByRole("button", { name: "Keep task" });
+    await waitFor(() => expect(document.activeElement).toBe(keep));
+
+    const reachedWindow = vi.fn();
+    window.addEventListener("keydown", reachedWindow);
+    fireEvent.keyDown(keep, { key: "Escape" });
+    window.removeEventListener("keydown", reachedWindow);
+
+    expect(reachedWindow).not.toHaveBeenCalled();
+    expect(onDeleteTask).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Delete task" })).toBeNull();
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByLabelText("More actions for Write the report"),
+      ),
+    );
+  });
 });
 
 describe("editing a task", () => {
@@ -125,7 +223,9 @@ describe("editing two tasks", () => {
     // The remaining row's menu: a single editor used to be replaced here.
     fireEvent.click(screen.getByRole("button", { name: "Edit" }));
 
-    const titles = (screen.getAllByLabelText("Task") as HTMLInputElement[]).map((input) => input.value);
+    const titles = (screen.getAllByLabelText("Task") as HTMLInputElement[]).map(
+      (input) => input.value,
+    );
     expect(titles).toEqual(["Half-typed title", "Review notes"]);
   });
 });
@@ -184,7 +284,9 @@ describe("completed tasks", () => {
       act(() => void vi.advanceTimersByTime(500));
       expect(confirm.getAttribute("aria-disabled")).toBe("false");
       expect(confirm.className).not.toContain("arming");
-      expect(screen.getByRole("status").textContent).toContain("Press again to delete Done last week");
+      expect(screen.getByRole("status").textContent).toContain(
+        "Press again to delete Done last week",
+      );
     } finally {
       vi.useRealTimers();
     }

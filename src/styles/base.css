@@ -1,0 +1,195 @@
+:root {
+  color-scheme: light;
+  font-family: "Ubuntu Sans", Cantarell, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  accent-color: var(--focus);
+  scrollbar-color: var(--control-border) transparent;
+
+  --canvas: #fafafa;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-selected: #ebebeb;
+  --surface-hover: #f2f2f2;
+  --text: #252525;
+  --text-muted: #626262;
+  --divider: #e2e2e2;
+  --control-border: #858585;
+  --focus: var(--desktop-accent-light, #b83b0e);
+  --focus-hover: color-mix(in srgb, var(--focus), #000000 12%);
+  --on-focus: #ffffff;
+  --break: #287449;
+  --break-hover: #205d3b;
+  --on-break: #ffffff;
+  --danger: #b9232e;
+  --danger-hover: #9c1d27;
+  --on-danger: #ffffff;
+  --backdrop: rgb(0 0 0 / 44%);
+  --focus-ring: var(--focus);
+  --shadow-menu: 0 2px 8px rgb(0 0 0 / 14%);
+
+  --toolbar-height: 60px;
+  --sidebar-width: 256px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 8px;
+}
+
+/* Native appearance wins over a stale WebKit media query. Keep these selectors
+   low-specificity so accessibility settings can override either theme. */
+:root:where([data-theme="dark"], [data-theme="system"][data-system-theme="dark"]) {
+  color-scheme: dark;
+  --canvas: #0e0e0e;
+  --surface: #161616;
+  --surface-raised: #202020;
+  --surface-selected: #2c2c2c;
+  --surface-hover: #252525;
+  --text: #f5f5f5;
+  --text-muted: #ababab;
+  --divider: #303030;
+  --control-border: #787878;
+  --focus: var(--desktop-accent-dark, #ff9866);
+  --focus-hover: color-mix(in srgb, var(--focus), #ffffff 12%);
+  --on-focus: #1e1e1e;
+  --break: #8dd9aa;
+  --break-hover: #a2e1ba;
+  --on-break: #14291d;
+  --danger: #ff8b91;
+  --danger-hover: #ffa2a7;
+  --on-danger: #321013;
+  --backdrop: rgb(0 0 0 / 62%);
+  --focus-ring: var(--focus);
+  --shadow-menu: 0 2px 8px rgb(0 0 0 / 38%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where([data-theme="system"]:not([data-system-theme])) {
+    color-scheme: dark;
+    --canvas: #0e0e0e;
+    --surface: #161616;
+    --surface-raised: #202020;
+    --surface-selected: #2c2c2c;
+    --surface-hover: #252525;
+    --text: #f5f5f5;
+    --text-muted: #ababab;
+    --divider: #303030;
+    --control-border: #787878;
+    --focus: var(--desktop-accent-dark, #ff9866);
+    --focus-hover: color-mix(in srgb, var(--focus), #ffffff 12%);
+    --on-focus: #1e1e1e;
+    --break: #8dd9aa;
+    --break-hover: #a2e1ba;
+    --on-break: #14291d;
+    --danger: #ff8b91;
+    --danger-hover: #ffa2a7;
+    --on-danger: #321013;
+    --backdrop: rgb(0 0 0 / 62%);
+    --focus-ring: var(--focus);
+    --shadow-menu: 0 2px 8px rgb(0 0 0 / 38%);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+}
+
+html,
+body {
+  min-height: 100dvh;
+}
+
+body {
+  overflow: hidden;
+  background: var(--canvas);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+button,
+input,
+select,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+
+button,
+summary,
+select {
+  cursor: pointer;
+}
+
+button,
+summary {
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    opacity 140ms ease;
+}
+
+button:disabled,
+select:disabled,
+input:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--focus);
+  color: var(--on-focus);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.loading-screen {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  background: var(--canvas);
+  color: var(--text-muted);
+}
+
+.loading-screen svg {
+  color: var(--focus);
+}

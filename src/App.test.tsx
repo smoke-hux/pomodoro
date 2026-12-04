@@ -1,20 +1,32 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { ReactElement } from "react";
 
 const invoke = vi.fn();
 vi.mock("@tauri-apps/api/core", () => ({ invoke: (...args: unknown[]) => invoke(...args) }));
 let broadcast: (payload: unknown) => void = () => {};
 vi.mock("@tauri-apps/api/event", () => ({
-  listen: (_event: string, handler: (event: { payload: unknown }) => void) => {
-    broadcast = (payload) => handler({ payload });
+  listen: (event: string, handler: (event: { payload: unknown }) => void) => {
+    if (event === "state-changed") broadcast = (payload) => handler({ payload });
     return Promise.resolve(() => {});
   },
 }));
 
-import App from "./App";
+import App, { PomodoroWorkspace } from "./App";
 import { defaultSnapshot } from "./types";
 import type { AppSnapshot, SessionRecord } from "./types";
+
+// The initial snapshot is asynchronous. Finding the toolbar proves its DOM
+// committed, but not that the enabled keyboard handler and child request
+// effects have finished mounting. Flush that startup work before interacting.
+async function renderReady(ui: ReactElement = <App />) {
+  let result!: ReturnType<typeof render>;
+  await act(async () => {
+    result = render(ui);
+  });
+  return result;
+}
 
 function session(id: string, endedAt = Date.now() - 86_400_000): SessionRecord {
   return {
@@ -49,7 +61,7 @@ describe("when the stored settings could not be read", () => {
   });
 
   it("does not let the theme button save the defaults over them", async () => {
-    render(<App />);
+    await renderReady();
     const theme = (await screen.findByRole("button", { name: /^Theme:/ })) as HTMLButtonElement;
     expect(theme.disabled).toBe(true);
 
@@ -58,11 +70,23 @@ describe("when the stored settings could not be read", () => {
   });
 
   it("does not open the settings dialog over them", async () => {
-    render(<App />);
+    await renderReady();
     fireEvent.click(await screen.findByRole("button", { name: "Open settings" }));
 
     await waitFor(() => expect(screen.getByText(/Settings are not available/)).toBeTruthy());
     expect(invoke).not.toHaveBeenCalledWith("update_settings", expect.anything());
+  });
+
+  it("still lets Escape dismiss a dialog opened from the toolbar", async () => {
+    await renderReady();
+    const toolbar = (await screen.findByRole("button", { name: "Open settings" })).closest(
+      "header",
+    )!;
+    fireEvent.click(within(toolbar).getByRole("button", { name: "Capture an interruption" }));
+    expect(screen.getByRole("dialog")).toBeTruthy();
+
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });
 
@@ -72,7 +96,7 @@ describe("the theme button", () => {
     invoke.mockImplementation((command: string) =>
       command === "get_snapshot" ? Promise.resolve(defaultSnapshot) : new Promise(() => {}),
     );
-    render(<App />);
+    await renderReady();
     const theme = (await screen.findByRole("button", { name: /^Theme:/ })) as HTMLButtonElement;
     await waitFor(() => expect(theme.disabled).toBe(false));
 
@@ -92,7 +116,7 @@ describe("the theme button after a burst of clicks", () => {
     invoke.mockImplementation((command: string) =>
       Promise.resolve(command === "get_snapshot" ? defaultSnapshot : undefined),
     );
-    render(<App />);
+    await renderReady();
     const theme = (await screen.findByRole("button", { name: /^Theme:/ })) as HTMLButtonElement;
     await waitFor(() => expect(theme.disabled).toBe(false));
 
@@ -130,9 +154,11 @@ describe("sound", () => {
       Promise.resolve(command === "get_snapshot" ? defaultSnapshot : undefined),
     );
     try {
-      render(<App />);
+      await renderReady();
       await screen.findByRole("button", { name: "Open settings" });
-      await act(async () => broadcast({ ...defaultSnapshot, sessions: [session("just-finished")] }));
+      await act(async () =>
+        broadcast({ ...defaultSnapshot, sessions: [session("just-finished")] }),
+      );
       expect(AudioContext).not.toHaveBeenCalled();
     } finally {
       vi.unstubAllGlobals();
@@ -143,7 +169,7 @@ describe("sound", () => {
     invoke.mockImplementation((command: string) =>
       Promise.resolve(command === "get_snapshot" ? defaultSnapshot : undefined),
     );
-    render(<App />);
+    await renderReady();
     fireEvent.click(await screen.findByRole("button", { name: "Open settings" }));
     fireEvent.click(await screen.findByRole("button", { name: "Test sound" }));
 
@@ -157,7 +183,7 @@ describe("a row menu left open from the keyboard", () => {
   it("is closed when a shortcut opens a dialog over it", async () => {
     // The browser preview has tasks to open a menu on.
     delete (window as unknown as Record<string, unknown>).__TAURI_INTERNALS__;
-    render(<App />);
+    await renderReady();
     const menu = (await screen.findByLabelText(/More actions for Outline/)).closest("details")!;
     menu.open = true;
 
@@ -175,7 +201,7 @@ describe("when the saved data could not be read", () => {
           : undefined,
       ),
     );
-    render(<App />);
+    await renderReady();
 
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain("could not read its saved data");
@@ -194,7 +220,7 @@ describe("when the saved data could not be read", () => {
         command === "get_snapshot" ? { ...defaultSnapshot, recoveredStore: "" } : undefined,
       ),
     );
-    render(<App />);
+    await renderReady();
 
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain("nothing is being saved");
@@ -205,7 +231,7 @@ describe("when the saved data could not be read", () => {
     invoke.mockImplementation((command: string) =>
       Promise.resolve(command === "get_snapshot" ? defaultSnapshot : undefined),
     );
-    render(<App />);
+    await renderReady();
     await screen.findByRole("button", { name: "Open settings" });
     expect(screen.queryByRole("alert")).toBeNull();
   });
@@ -217,7 +243,7 @@ describe("the browser preview", () => {
     window.localStorage.setItem("pomodoro.theme", "dark");
     document.documentElement.dataset.theme = "dark"; // as theme-init.js leaves it
     try {
-      render(<App />);
+      await renderReady();
       await screen.findByRole("button", { name: /^Theme: Dark/ });
       expect(document.documentElement.dataset.theme).toBe("dark");
       expect(window.localStorage.getItem("pomodoro.theme")).toBe("dark");
@@ -235,10 +261,11 @@ describe("start-up", () => {
     const order: string[] = [];
     const previous = broadcast;
     invoke.mockImplementation((command: string) => {
-      if (command === "get_snapshot") order.push(broadcast === previous ? "snapshot-first" : "listening-first");
+      if (command === "get_snapshot")
+        order.push(broadcast === previous ? "snapshot-first" : "listening-first");
       return Promise.resolve(command === "get_snapshot" ? defaultSnapshot : undefined);
     });
-    render(<App />);
+    await renderReady();
     await screen.findByRole("button", { name: "Open settings" });
 
     expect(order).toEqual(["listening-first"]);
@@ -256,7 +283,12 @@ describe("start-up", () => {
 
     const newer: AppSnapshot = {
       ...defaultSnapshot,
-      timer: { ...defaultSnapshot.timer, phase: "shortBreak", durationSeconds: 300, remainingSeconds: 300 },
+      timer: {
+        ...defaultSnapshot.timer,
+        phase: "shortBreak",
+        durationSeconds: 300,
+        remainingSeconds: 300,
+      },
     };
     await act(async () => broadcast(newer));
     await act(async () => deliver(defaultSnapshot)); // older: still says focus
@@ -275,7 +307,7 @@ describe("the Space shortcut", () => {
     invoke.mockImplementation((command: string) =>
       Promise.resolve(command === "get_snapshot" ? defaultSnapshot : undefined),
     );
-    render(<App />);
+    await renderReady();
     await screen.findByRole("button", { name: "Open settings" });
 
     fireEvent.keyDown(document.body, { code: "Space", key: " " });
@@ -290,12 +322,203 @@ describe("the Space shortcut", () => {
   });
 });
 
+describe("the Ctrl+S shortcut", () => {
+  function skips() {
+    return invoke.mock.calls.filter(([command]) => command === "skip_phase").length;
+  }
+
+  function withTimer(timer: Partial<(typeof defaultSnapshot)["timer"]>): AppSnapshot {
+    return { ...defaultSnapshot, timer: { ...defaultSnapshot.timer, ...timer } };
+  }
+
+  it("ignores presses during loading instead of skipping after the first snapshot", async () => {
+    let deliver: (snapshot: AppSnapshot) => void = () => {};
+    invoke.mockImplementation((command: string) =>
+      command === "get_snapshot"
+        ? new Promise<AppSnapshot>((resolve) => (deliver = resolve))
+        : Promise.resolve(),
+    );
+    render(<App />);
+    expect(screen.getByText("Opening Pomodoro…")).toBeTruthy();
+    fireEvent.keyDown(document.body, { key: "s", ctrlKey: true });
+    fireEvent.keyDown(document.body, { code: "Space", key: " " });
+    await waitFor(() => expect(invoke).toHaveBeenCalledWith("get_snapshot"));
+
+    await act(async () => deliver(defaultSnapshot));
+    expect(skips()).toBe(0);
+    expect(invoke).not.toHaveBeenCalledWith("toggle_timer", {});
+
+    fireEvent.keyDown(document.body, { key: "s", ctrlKey: true });
+    expect(skips()).toBe(1);
+  });
+
+  it("does not act on placeholder data after a connection failure", async () => {
+    invoke.mockImplementation((command: string) =>
+      command === "get_snapshot" ? Promise.reject("unavailable") : Promise.resolve(),
+    );
+    await renderReady();
+    await screen.findByRole("button", { name: "Open settings" });
+    fireEvent.keyDown(document.body, { key: "s", ctrlKey: true });
+    expect(skips()).toBe(0);
+  });
+
+  it("leaves an open row menu in control until Escape dismisses it", async () => {
+    const snapshot: AppSnapshot = {
+      ...withTimer({ status: "paused" }),
+      tasks: [
+        {
+          id: "task",
+          title: "Write the report",
+          estimate: 1,
+          completedPomodoros: 0,
+          done: false,
+          createdAt: Date.now(),
+          completedAt: null,
+        },
+      ],
+    };
+    invoke.mockImplementation((command: string) =>
+      Promise.resolve(command === "get_snapshot" ? snapshot : undefined),
+    );
+    await renderReady();
+    const menu = (await screen.findByLabelText("More actions for Write the report")).closest(
+      "details",
+    )!;
+    menu.open = true;
+
+    fireEvent.keyDown(document.body, { key: "s", ctrlKey: true });
+    expect(skips()).toBe(0);
+    expect(screen.queryByText("Discard session?")).toBeNull();
+    expect(menu.open).toBe(true);
+
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    fireEvent.keyDown(document.body, { key: "s", ctrlKey: true });
+    expect(menu.open).toBe(false);
+    expect(screen.getByText("Discard session?")).toBeTruthy();
+    expect(skips()).toBe(0);
+  });
+
+  it("skips a running break in one press", async () => {
+    invoke.mockImplementation((command: string) =>
+      Promise.resolve(
+        command === "get_snapshot"
+          ? withTimer({
+              phase: "shortBreak",
+              status: "running",
+              durationSeconds: 300,
+              remainingSeconds: 300,
+            })
+          : undefined,
+      ),
+    );
+    await renderReady();
+    await screen.findByRole("button", { name: "Open settings" });
+
+    fireEvent.keyDown(document.body, { key: "s", ctrlKey: true });
+
+    expect(skips()).toBe(1);
+  });
+
+  it("asks once before discarding a running focus, then skips on the second press", async () => {
+    invoke.mockImplementation((command: string) =>
+      Promise.resolve(
+        command === "get_snapshot"
+          ? withTimer({ status: "running", endsAt: Date.now() + 60_000 })
+          : undefined,
+      ),
+    );
+    await renderReady();
+    await screen.findByRole("button", { name: "Open settings" });
+
+    fireEvent.keyDown(document.body, { key: "s", ctrlKey: true });
+    expect(skips()).toBe(0);
+    expect(screen.getByText("Discard session?")).toBeTruthy();
+
+    fireEvent.keyDown(document.body, { key: "s", ctrlKey: true });
+    expect(skips()).toBe(1);
+  });
+
+  it("acts on the press, not on every repeat of a held key", async () => {
+    invoke.mockImplementation((command: string) =>
+      Promise.resolve(
+        command === "get_snapshot"
+          ? withTimer({
+              phase: "shortBreak",
+              status: "running",
+              durationSeconds: 300,
+              remainingSeconds: 300,
+            })
+          : undefined,
+      ),
+    );
+    await renderReady();
+    await screen.findByRole("button", { name: "Open settings" });
+
+    fireEvent.keyDown(document.body, { key: "s", ctrlKey: true });
+    for (let repeat = 0; repeat < 20; repeat += 1) {
+      fireEvent.keyDown(document.body, { key: "s", ctrlKey: true, repeat: true });
+    }
+
+    expect(skips()).toBe(1);
+  });
+
+  it("needs the Ctrl key, and leaves a text field alone", async () => {
+    invoke.mockImplementation((command: string) =>
+      Promise.resolve(command === "get_snapshot" ? defaultSnapshot : undefined),
+    );
+    await renderReady();
+    await screen.findByRole("button", { name: "Open settings" });
+
+    fireEvent.keyDown(document.body, { key: "s" });
+    expect(skips()).toBe(0);
+
+    // Ctrl+N opens the task composer with its title field focused.
+    fireEvent.keyDown(document.body, { key: "n", ctrlKey: true });
+    const title = await screen.findByLabelText("Task");
+    fireEvent.keyDown(title, { key: "s", ctrlKey: true });
+    expect(skips()).toBe(0);
+  });
+});
+
 describe("an open dialog", () => {
+  it("ignores Escape during an import and closes after the import succeeds", async () => {
+    let finishImport: () => void = () => {};
+    invoke.mockImplementation((command: string) => {
+      if (command === "get_snapshot") return Promise.resolve(defaultSnapshot);
+      if (command === "preview_import")
+        return Promise.resolve({
+          token: "pending-import",
+          fileName: "backup.json",
+          tasks: 1,
+          sessions: 0,
+          interruptions: 0,
+          notifications: 0,
+        });
+      if (command === "confirm_import")
+        return new Promise<void>((resolve) => (finishImport = resolve));
+      return Promise.resolve();
+    });
+    await renderReady();
+    fireEvent.click(await screen.findByRole("button", { name: "Open settings" }));
+    fireEvent.click(screen.getByRole("button", { name: "Choose import" }));
+    fireEvent.click(await screen.findByLabelText("Replace my data with this file"));
+    fireEvent.click(screen.getByRole("button", { name: "Import and replace" }));
+    expect(invoke).toHaveBeenCalledWith("confirm_import", { token: "pending-import" });
+
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    expect(invoke).not.toHaveBeenCalledWith("cancel_import", { token: "pending-import" });
+
+    await act(async () => finishImport());
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(invoke).not.toHaveBeenCalledWith("cancel_import", { token: "pending-import" });
+  });
+
   it("makes everything behind it inert, so a focused control there cannot be pressed", async () => {
     invoke.mockImplementation((command: string) =>
       Promise.resolve(command === "get_snapshot" ? defaultSnapshot : undefined),
     );
-    const { container } = render(<App />);
+    const { container } = await renderReady();
     const toolbar = () => container.querySelector(".app-toolbar") as HTMLElement;
     const workspace = () => container.querySelector(".workspace") as HTMLElement;
     fireEvent.click(await screen.findByRole("button", { name: "Open settings" }));
@@ -308,5 +531,27 @@ describe("an open dialog", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(toolbar().hasAttribute("inert")).toBe(false);
     expect(workspace().hasAttribute("inert")).toBe(false);
+  });
+});
+
+describe("the timer-first workspace", () => {
+  it("puts the timer before the plan in keyboard order and keeps day review expandable", async () => {
+    invoke.mockImplementation((command: string) =>
+      Promise.resolve(command === "get_snapshot" ? defaultSnapshot : undefined),
+    );
+    const { container } = await renderReady(<PomodoroWorkspace layout="timer-first" />);
+    await screen.findByRole("button", { name: "Open settings" });
+    const workspace = container.querySelector(".workspace")!;
+    expect(workspace.children[0].classList.contains("focus-column")).toBe(true);
+    expect(workspace.children[1].classList.contains("sidebar-wrap")).toBe(true);
+    expect(workspace.children[2].classList.contains("ledger")).toBe(true);
+    expect(container.querySelector<HTMLDetailsElement>(".ledger details")?.open).toBe(false);
+
+    fireEvent.keyDown(document.body, { key: "n", ctrlKey: true });
+    expect(await screen.findByLabelText("Task")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Open settings" }));
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

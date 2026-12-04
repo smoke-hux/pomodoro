@@ -1,0 +1,396 @@
+/* The clock owns the main workspace; planning has one independent scrollport.
+   Below desktop widths the same DOM becomes a single accessible reading flow. */
+.layout-timer-first .app-toolbar {
+  gap: 8px;
+  padding-inline: 24px;
+  background: var(--canvas);
+}
+.layout-timer-first .brand-mark {
+  color: var(--text);
+}
+.layout-timer-first .app-name {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.layout-timer-first .toolbar-summary {
+  margin-right: 16px;
+}
+.layout-timer-first .icon-button {
+  width: 44px;
+  height: 44px;
+}
+.layout-timer-first .toolbar-capture {
+  display: inline-flex;
+  width: auto;
+  gap: 8px;
+  padding-inline: 12px;
+  font-size: 13px;
+}
+.layout-timer-first .mobile-only,
+.layout-timer-first .sidebar-scrim {
+  display: none;
+}
+.layout-timer-first .workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(296px, 30vw, 360px);
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+.layout-timer-first .focus-column {
+  display: block;
+  grid-column: 1;
+  grid-row: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-gutter: stable both-edges;
+}
+.layout-timer-first .timer-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(min-content, 1fr);
+  min-height: 100%;
+  padding: 20px clamp(20px, 4vw, 56px) 24px;
+  overflow: visible;
+}
+.layout-timer-first .phase-tabs {
+  grid-column: 1;
+  justify-content: center;
+  gap: 28px;
+  min-height: 48px;
+}
+.layout-timer-first .phase-tabs button {
+  font-size: 14px;
+  font-weight: 400;
+}
+.layout-timer-first .phase-tabs button[aria-pressed="true"] {
+  color: var(--text);
+  font-weight: 600;
+}
+.layout-timer-first .cycle-count {
+  grid-column: 1;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 12px 0;
+  border: 0;
+  font-size: 12px;
+}
+.layout-timer-first .round-marks i {
+  width: 6px;
+  height: 10px;
+}
+.layout-timer-first .timer-stage {
+  grid-column: 1;
+  min-height: min-content;
+  padding: 20px 0 12px;
+  overflow: visible;
+}
+.timer-status {
+  margin-bottom: 18px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.status-running .timer-status {
+  color: var(--phase-accent);
+}
+.layout-timer-first .timer-stage > .face-digits {
+  font-size: clamp(88px, 12vw, 156px);
+  font-weight: 300;
+  letter-spacing: -0.065em;
+  line-height: 1;
+}
+.layout-timer-first .timer-stage > .face-ring,
+.layout-timer-first .timer-stage > .face-analog,
+.layout-timer-first .timer-stage > .face-orbit {
+  inline-size: clamp(164px, 27vh, 248px);
+}
+.layout-timer-first .timer-stage > .face-arc {
+  inline-size: min(320px, 90%);
+}
+.layout-timer-first .timer-stage > .face-words {
+  font-size: clamp(28px, 3.8vw, 48px);
+}
+.layout-timer-first .progress-track {
+  width: min(320px, 80%);
+  height: 2px;
+  margin-top: 24px;
+  border-radius: 0;
+}
+.layout-timer-first .session-task {
+  min-height: 52px;
+  max-width: 100%;
+  gap: 6px;
+  margin-top: 28px;
+}
+.layout-timer-first .session-task strong {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.layout-timer-first .session-task span {
+  font-size: 13px;
+}
+.layout-timer-first .inline-action {
+  min-height: 44px;
+}
+.layout-timer-first .timer-controls {
+  margin-top: 24px;
+  gap: 8px;
+}
+.primary-control,
+.secondary-control,
+.small-primary,
+.text-button,
+.danger-button {
+  min-height: 44px;
+}
+.layout-timer-first .timer-controls .primary-control {
+  min-width: 160px;
+  min-height: 48px;
+  padding-inline: 24px;
+}
+.layout-timer-first .timer-controls .secondary-control {
+  min-height: 48px;
+  padding-inline: 12px;
+  border-color: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.layout-timer-first .timer-controls .secondary-control:hover:not(:disabled) {
+  border-color: var(--divider);
+  color: var(--text);
+}
+.layout-timer-first .timer-controls .secondary-control.confirming {
+  border-color: var(--danger);
+  color: var(--on-danger);
+}
+.layout-timer-first .shortcut-hint {
+  display: flex;
+  gap: 6px;
+  margin-top: 24px;
+  font-size: 12px;
+}
+.reset-confirmation {
+  width: min(100%, 420px);
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-size: 13px;
+}
+.reset-confirmation p {
+  margin: 0;
+  line-height: 1.5;
+}
+.reset-confirmation-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.layout-timer-first .sidebar-wrap,
+.layout-timer-first .sidebar-wrap.open {
+  position: static;
+  z-index: auto;
+  inset: auto;
+  display: block;
+  grid-column: 2;
+  grid-row: 1 / 3;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border: 0;
+  border-left: 1px solid var(--divider);
+  background: var(--surface);
+  box-shadow: none;
+}
+.layout-timer-first .ledger {
+  grid-column: 1;
+  grid-row: 2;
+  min-height: 0;
+  overflow: visible;
+  background: var(--canvas);
+}
+.layout-timer-first .ledger details {
+  display: block;
+  height: auto;
+}
+
+.layout-timer-first .ledger-content {
+  max-height: calc(36vh - 60px);
+  overflow: hidden;
+}
+.layout-timer-first .ledger summary {
+  min-height: 60px;
+  grid-template-columns: auto minmax(0, 1fr) 20px;
+  gap: 12px;
+  padding: 14px 28px;
+  border-bottom: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+.layout-timer-first .ledger details[open] > summary {
+  border-bottom: 1px solid var(--divider);
+}
+.layout-timer-first .ledger-summary {
+  overflow: visible;
+  line-height: 1.5;
+  text-overflow: clip;
+  white-space: normal;
+}
+.layout-timer-first .capacity-line {
+  grid-template-columns: auto minmax(48px, 1fr) auto;
+  min-height: 44px;
+  padding: 10px 28px;
+  font-size: 12px;
+}
+.layout-timer-first .capacity-line > span:last-child {
+  display: inline;
+}
+.layout-timer-first .session-row {
+  grid-template-columns: 52px minmax(0, 1fr) 80px 36px;
+  min-height: 44px;
+  gap: 10px;
+  padding: 10px 28px;
+  font-size: 13px;
+}
+.layout-timer-first .session-kind {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+.layout-timer-first .session-outcome {
+  display: inline;
+  font-size: 12px;
+}
+@media (max-width: 959px) {
+  .layout-timer-first .app-toolbar {
+    padding-inline: 16px;
+  }
+  .layout-timer-first .toolbar-capture {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .toolbar-capture span {
+    display: none;
+  }
+  .layout-timer-first .phase-tabs {
+    gap: 20px;
+  }
+  .layout-timer-first .timer-panel {
+    padding-inline: 20px;
+  }
+  .layout-timer-first .timer-stage > .face-digits {
+    font-size: clamp(76px, 11.5vw, 120px);
+  }
+  .layout-timer-first .timer-controls .primary-control {
+    min-width: 136px;
+    padding-inline: 16px;
+  }
+  .layout-timer-first .ledger summary,
+  .layout-timer-first .capacity-line,
+  .layout-timer-first .session-row {
+    padding-inline: 20px;
+  }
+}
+@media (max-height: 649px) and (min-width: 700px) {
+  .layout-timer-first .timer-panel {
+    padding-top: 8px;
+    padding-bottom: 12px;
+  }
+  .layout-timer-first .timer-stage {
+    padding-top: 8px;
+    padding-bottom: 0;
+  }
+  .layout-timer-first .cycle-count {
+    min-height: 36px;
+    padding-block: 8px;
+  }
+  .layout-timer-first .timer-status {
+    margin-bottom: 8px;
+  }
+  .layout-timer-first .progress-track,
+  .layout-timer-first .session-task,
+  .layout-timer-first .timer-controls,
+  .layout-timer-first .shortcut-hint {
+    margin-top: 16px;
+  }
+  .layout-timer-first .timer-stage > .face-digits {
+    font-size: clamp(76px, 16vh, 104px);
+  }
+}
+@media (max-width: 699px) {
+  .layout-timer-first .workspace {
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+  .layout-timer-first .focus-column {
+    overflow: visible;
+    scrollbar-gutter: auto;
+  }
+  .layout-timer-first .timer-panel {
+    min-height: auto;
+    grid-template-rows: auto auto auto;
+    padding: 12px 24px 28px;
+  }
+  .layout-timer-first .phase-tabs {
+    justify-content: center;
+    gap: 28px;
+  }
+  .layout-timer-first .timer-stage {
+    padding-top: 16px;
+  }
+  .layout-timer-first .timer-stage > .face-digits {
+    font-size: clamp(92px, 22vw, 132px);
+  }
+  .layout-timer-first .sidebar-wrap,
+  .layout-timer-first .sidebar-wrap.open {
+    grid-column: 1;
+    grid-row: 2;
+    height: 380px;
+    border-left: 0;
+    border-top: 1px solid var(--divider);
+  }
+  .layout-timer-first .ledger {
+    grid-column: 1;
+    grid-row: 3;
+    max-height: none;
+  }
+  .layout-timer-first .ledger-content {
+    max-height: 340px;
+  }
+  .layout-timer-first .timer-controls {
+    width: auto;
+  }
+  .layout-timer-first .timer-controls .primary-control,
+  .layout-timer-first .timer-controls .secondary-control {
+    flex: 0 1 auto;
+  }
+  .layout-timer-first .shortcut-hint {
+    display: flex;
+    max-width: 290px;
+    row-gap: 6px;
+  }
+  .layout-timer-first .capacity-line {
+    grid-template-columns: auto minmax(48px, 1fr);
+  }
+  .layout-timer-first .capacity-line > span:last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (forced-colors: active) {
+  .layout-timer-first .phase-tabs button[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .layout-timer-first .timer-controls .secondary-control {
+    border-color: ButtonBorder;
+  }
+}
